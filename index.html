@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#080c08" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>MIRA — Mobile Intelligent Recognition AI</title>
+  <title>MIRA</title>
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22MIRA%20Scanner%22%2C%22short_name%22%3A%22MIRA%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23070b07%22%2C%22theme_color%22%3A%22%2384cc16%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%200%20512%20512'%253E%253Crect%2520width%3D'512'%2520height%3D'512'%2520rx%3D'110'%2520fill%3D'%2523070b07'%2F%253E%253Ccircle%2520cx%3D'256'%2520cy%3D'256'%2520r%3D'150'%2520fill%3D'none'%2520stroke%3D'%2523a3e635'%2520stroke-width%3D'32'%2F%253E%253Ccircle%2520cx%3D'256'%2520cy%3D'256'%2520r%3D'56'%2520fill%3D'%2523a3e635'%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
   <style>
     :root {
       --lime: #84cc16;
@@ -769,6 +770,8 @@
       const KEY_GUIDES = 'mira_offline_guides';
       const KEY_KNN = 'mira_knn_dataset';
 
+      const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+
       let customCategories = [];
       let offlineGuides = {};
       try {
@@ -780,6 +783,29 @@
         statusPill.textContent = text;
         if (isAlert) statusPill.classList.add('alert');
         else statusPill.classList.remove('alert');
+      }
+
+      async function callGeminiWithFallback(apiKey, parts) {
+        let lastErr = 'Gemini request failed.';
+        for (const model of GEMINI_MODELS) {
+          try {
+            const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(apiKey), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts: parts }] })
+            });
+            const data = await res.json();
+            if (data.error) {
+              lastErr = data.error.message || lastErr;
+              continue;
+            }
+            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (text) return text;
+          } catch (e) {
+            lastErr = e.message || lastErr;
+          }
+        }
+        throw new Error(lastErr);
       }
 
       async function initCamera() {
@@ -1015,21 +1041,10 @@
         const b64 = grabFrameBase64(900);
 
         try {
-          const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: buildScanPrompt() },
-                  { inlineData: { mimeType: 'image/jpeg', data: b64 } }
-                ]
-              }]
-            })
-          });
-          const data = await res.json();
-          if (data.error) throw new Error(data.error.message);
-          const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No details returned.';
+          const reply = await callGeminiWithFallback(apiKey, [
+            { text: buildScanPrompt() },
+            { inlineData: { mimeType: 'image/jpeg', data: b64 } }
+          ]);
           openSheet('MIRA FULL ANALYSIS', formatReportHTML(reply));
           setStatus('SCAN COMPLETE');
         } catch (err) {
@@ -1145,15 +1160,11 @@
         try {
           const b64 = grabFrameBase64(512);
           const prompt = 'Look for "' + target + '" in this image. If found, reply ONLY with JSON: {"found":true,"box":[ymin,xmin,ymax,xmax]} using 0-1000 normalized coordinates. If not visible, reply ONLY: {"found":false}';
-          const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: b64 } }] }]
-            })
-          });
-          const data = await res.json();
-          const txt = (data.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/```json|```/g, '').trim();
+          const rawTxt = await callGeminiWithFallback(apiKey, [
+            { text: prompt },
+            { inlineData: { mimeType: 'image/jpeg', data: b64 } }
+          ]);
+          const txt = rawTxt.replace(/```json|```/g, '').trim();
           const parsed = JSON.parse(txt);
           cloudTargetBox = parsed.found && Array.isArray(parsed.box) ? parsed.box : null;
         } catch (_) {
@@ -1257,15 +1268,9 @@
         const apiKey = (localStorage.getItem(KEY_API) || '').trim();
         if (apiKey) {
           try {
-            const gRes = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey), {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: 'Create a complete offline reference guide for "' + name + '" covering all these sections:\n\n' + buildScanPrompt() }] }]
-              })
-            });
-            const gData = await gRes.json();
-            const txt = gData.candidates?.[0]?.content?.parts?.[0]?.text;
+            const txt = await callGeminiWithFallback(apiKey, [
+              { text: 'Create a complete offline reference guide for "' + name + '" covering all these sections:\n\n' + buildScanPrompt() }
+            ]);
             if (txt) {
               offlineGuides[name] = txt;
               localStorage.setItem(KEY_GUIDES, JSON.stringify(offlineGuides));
@@ -1379,7 +1384,6 @@
         document.getElementById('resultSheet').classList.add('open');
       }
 
-      // Attach all controls immediately
       document.getElementById('btnStartCam').addEventListener('click', initCamera);
       document.getElementById('tab-scanner').addEventListener('click', () => setMode('scanner'));
       document.getElementById('tab-finder').addEventListener('click', () => setMode('finder'));
@@ -1504,7 +1508,6 @@
         reader.readAsText(file);
       });
 
-      // Boot camera immediately without waiting on external AI CDNs
       initCamera();
     })();
   </script>
