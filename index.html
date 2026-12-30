@@ -43,7 +43,6 @@
       overflow: hidden;
     }
 
-    /* Top Header & Mode Switcher */
     .top-bar {
       background: var(--panel-bg);
       border-bottom: 1px solid var(--border);
@@ -155,7 +154,6 @@
       transform: scale(0.95);
     }
 
-    /* Sub-bar for Finder or Auto-Learn */
     .sub-bar {
       background: #0b110b;
       border-bottom: 1px solid var(--border);
@@ -222,7 +220,6 @@
       font-weight: 700;
     }
 
-    /* Main Camera Stage */
     .main-stage {
       flex: 1;
       display: flex;
@@ -256,7 +253,30 @@
       z-index: 4;
     }
 
-    /* NVCS-3000 Lime Scan Frame */
+    .cam-prompt {
+      position: absolute;
+      z-index: 8;
+      background: rgba(15, 22, 15, 0.94);
+      border: 2px solid var(--lime-bright);
+      border-radius: 16px;
+      padding: 16px 20px;
+      text-align: center;
+      max-width: 82%;
+      box-shadow: 0 0 28px rgba(0, 0, 0, 0.9);
+      display: none;
+    }
+
+    .cam-prompt.visible {
+      display: block;
+    }
+
+    .cam-prompt p {
+      font-size: 0.84rem;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
     .reticle-wrap {
       position: absolute;
       inset: 10px 10px 44px 10px;
@@ -300,13 +320,12 @@
       50% { top: 96%; }
     }
 
-    /* Status Pill */
     .status-pill {
       position: absolute;
       top: 10px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(7, 11, 7, 0.82);
+      background: rgba(7, 11, 7, 0.85);
       border: 1px solid var(--border);
       color: var(--lime-bright);
       padding: 4px 12px;
@@ -316,7 +335,6 @@
       letter-spacing: 0.4px;
       z-index: 6;
       white-space: nowrap;
-      backdrop-filter: blur(6px);
     }
 
     .status-pill.alert {
@@ -326,7 +344,6 @@
       box-shadow: 0 0 20px var(--lime-bright);
     }
 
-    /* Zoom Bar Overlay */
     .zoom-overlay {
       position: absolute;
       bottom: 8px;
@@ -335,12 +352,11 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      background: rgba(7, 11, 7, 0.78);
+      background: rgba(7, 11, 7, 0.82);
       border: 1px solid var(--border);
       padding: 4px 10px;
       border-radius: 999px;
       z-index: 6;
-      backdrop-filter: blur(4px);
     }
 
     .zoom-overlay span {
@@ -357,7 +373,6 @@
       height: 4px;
     }
 
-    /* Controls Dock */
     .controls-dock {
       background: var(--panel-bg);
       border-top: 1px solid var(--border);
@@ -405,7 +420,6 @@
       transform: scale(0.92);
     }
 
-    /* Landscape Orientation Support */
     @media (orientation: landscape) {
       .top-bar {
         flex-direction: row;
@@ -451,7 +465,6 @@
       }
     }
 
-    /* Bottom Sheet for Results */
     .sheet {
       position: fixed;
       inset: auto 0 0 0;
@@ -516,11 +529,6 @@
       margin-bottom: 4px;
     }
 
-    .sheet-body ul {
-      padding-left: 18px;
-    }
-
-    /* Modals */
     .modal {
       position: fixed;
       inset: 0;
@@ -620,7 +628,6 @@
 </head>
 <body>
 
-  <!-- Top Bar -->
   <header class="top-bar">
     <div class="top-row">
       <div class="brand">
@@ -632,44 +639,46 @@
       </div>
 
       <div class="top-actions">
-        <button class="btn-mini" onclick="openCategoriesModal()">+ Info Fields</button>
-        <button class="btn-mini" onclick="openSettingsModal()">Key & Backup</button>
+        <button class="btn-mini" id="btnOpenCats">+ Info Fields</button>
+        <button class="btn-mini" id="btnOpenSettings">Key & Backup</button>
       </div>
     </div>
 
     <div class="mode-tabs">
-      <button class="mode-tab active" id="tab-scanner" onclick="setMode('scanner')">Scanner</button>
-      <button class="mode-tab" id="tab-finder" onclick="setMode('finder')">Live Finder</button>
-      <button class="mode-tab" id="tab-learn" onclick="setMode('learn')">+ Auto-Learn</button>
+      <button class="mode-tab active" id="tab-scanner">Scanner</button>
+      <button class="mode-tab" id="tab-finder">Live Finder</button>
+      <button class="mode-tab" id="tab-learn">+ Auto-Learn</button>
     </div>
   </header>
 
-  <!-- Sub-bar for Live Finder -->
   <div class="sub-bar" id="finderBar">
     <div class="sub-row">
-      <input type="text" id="finderInput" class="sub-input" placeholder="Type object to find (e.g. coin, keys, cup)..." oninput="onFinderInput()" />
-      <button class="btn-mini" id="alarmToggleBtn" onclick="toggleAlarm()">Alarm: ON</button>
+      <input type="text" id="finderInput" class="sub-input" placeholder="Type object to find (e.g. coin, keys, cup)..." />
+      <button class="btn-mini" id="alarmToggleBtn">Alarm: ON</button>
     </div>
     <div class="pill-strip" id="finderChips"></div>
   </div>
 
-  <!-- Sub-bar for Auto-Learn -->
   <div class="sub-bar" id="learnBar">
     <div class="sub-row">
       <input type="text" id="learnInput" class="sub-input" placeholder="Name or model (e.g. euro coin, AirPods)..." />
-      <button class="btn-lime" onclick="autoLearnOnline()">Auto-Learn Online</button>
-      <button class="btn-mini" onclick="teachFromCamera()">+ Cam</button>
+      <button class="btn-lime" id="btnAutoLearn">Auto-Learn Online</button>
+      <button class="btn-mini" id="btnTeachCam">+ Cam</button>
     </div>
     <div class="pill-strip" id="learnedChips"></div>
   </div>
 
-  <!-- Main Camera Stage -->
   <div class="main-stage">
     <div class="viewfinder">
       <video id="video" autoplay playsinline muted></video>
       <canvas id="overlayCanvas"></canvas>
 
-      <div class="status-pill" id="statusPill">MIRA ONLINE — READY</div>
+      <div class="status-pill" id="statusPill">INITIALIZING MIRA...</div>
+
+      <div class="cam-prompt" id="camPrompt">
+        <p id="camPromptMsg">Tap below to turn on your Samsung camera and allow camera permission.</p>
+        <button class="btn-lime" id="btnStartCam">Enable Camera</button>
+      </div>
 
       <div class="reticle-wrap">
         <div class="reticle" id="reticle">
@@ -679,63 +688,59 @@
 
       <div class="zoom-overlay">
         <span id="zoomLabel">1.0x</span>
-        <input type="range" id="zoomSlider" min="1" max="5" step="0.1" value="1" oninput="setZoom(this.value)" />
+        <input type="range" id="zoomSlider" min="1" max="5" step="0.1" value="1" />
       </div>
     </div>
 
-    <!-- Controls Dock -->
     <div class="controls-dock">
-      <button class="ctrl-btn" id="flashBtn" onclick="toggleFlash()">Flash: Off</button>
-      <button class="shutter-btn" id="shutterBtn" onclick="handleMainAction()" aria-label="Scan"></button>
-      <button class="ctrl-btn" onclick="resetZoom()">Reset 1x</button>
+      <button class="ctrl-btn" id="flashBtn">Flash: Off</button>
+      <button class="shutter-btn" id="shutterBtn" aria-label="Scan"></button>
+      <button class="ctrl-btn" id="resetZoomBtn">Reset 1x</button>
     </div>
   </div>
 
-  <!-- Result Bottom Sheet -->
   <div class="sheet" id="resultSheet">
     <div class="sheet-head">
       <strong id="sheetTitle">MIRA SCAN REPORT</strong>
       <div style="display:flex; gap:6px;">
-        <button class="btn-mini" id="speakBtn" onclick="toggleSpeech()">Read Aloud</button>
-        <button class="btn-mini" onclick="closeSheet()">Close</button>
+        <button class="btn-mini" id="speakBtn">Read Aloud</button>
+        <button class="btn-mini" id="closeSheetBtn">Close</button>
       </div>
     </div>
     <div class="sheet-body" id="sheetBody"></div>
   </div>
 
-  <!-- Custom Info Categories Modal -->
   <div class="modal" id="categoriesModal">
     <div class="modal-card">
       <h2>Custom Scan Info Categories</h2>
       <p>MIRA already includes all 16 core scan sections (Origin, Building/Landmark Location, Rarity, Lifespan, Eco Recycling, DIY Salvage Parts, Common Mistakes, Power/Compatibility, Value, Repairs & more). Type any extra category below (e.g. <b>Creator / Inventor</b>, <b>Year Made</b>, <b>Country</b>):</p>
       <div class="sub-row" style="margin-bottom:8px;">
         <input type="text" id="newCatInput" class="sub-input" placeholder="e.g. Creator, Year Released, Brand History..." />
-        <button class="btn-lime" onclick="addCustomCategory()">+ Add</button>
+        <button class="btn-lime" id="btnAddCat">+ Add</button>
       </div>
       <div class="cat-list" id="customCatList"></div>
       <div class="row-end">
-        <button class="btn-mini" onclick="closeCategoriesModal()">Done</button>
+        <button class="btn-mini" id="btnCloseCats">Done</button>
       </div>
     </div>
   </div>
 
-  <!-- Key & Backup Modal -->
   <div class="modal" id="settingsModal">
     <div class="modal-card">
       <h2>Gemini API Key & Offline Backup</h2>
-      <p>Paste your free Gemini API key (starts with <b>AIza...</b>) for full deep scan reports. Saved only on your phone.</p>
-      <input type="password" id="apiKeyInput" class="modal-input" placeholder="AIzaSy..." />
+      <p>Paste your free Gemini API key (starts with <b>AQ.</b> or <b>AIza...</b>) for full deep scan reports. Saved only on your phone.</p>
+      <input type="password" id="apiKeyInput" class="modal-input" placeholder="AQ... or AIzaSy..." />
       <div class="row-end" style="margin-bottom:14px;">
-        <button class="btn-lime" onclick="saveApiKey()">Save Key</button>
+        <button class="btn-lime" id="btnSaveKey">Save Key</button>
       </div>
 
       <h2 style="margin-top:8px;">Export / Import Learned Data</h2>
       <p>Save all your Auto-Learned items, offline guides, and custom scan categories to a file so you never lose them.</p>
       <div class="row-end">
-        <button class="btn-mini" onclick="exportBackup()">Export Backup</button>
-        <button class="btn-mini" onclick="document.getElementById('importFile').click()">Import Backup</button>
-        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
-        <button class="btn-mini" onclick="closeSettingsModal()">Close</button>
+        <button class="btn-mini" id="btnExport">Export Backup</button>
+        <button class="btn-mini" id="btnImportTrigger">Import Backup</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" />
+        <button class="btn-mini" id="btnCloseSettings">Close</button>
       </div>
     </div>
   </div>
@@ -748,6 +753,8 @@
     const overlayCtx = overlayCanvas.getContext('2d');
     const captureCanvas = document.getElementById('captureCanvas');
     const statusPill = document.getElementById('statusPill');
+    const camPrompt = document.getElementById('camPrompt');
+    const camPromptMsg = document.getElementById('camPromptMsg');
 
     let currentMode = 'scanner';
     let videoTrack = null;
@@ -755,12 +762,10 @@
     let alarmEnabled = true;
     let currentZoom = 1;
 
-    // AI Models
     let cocoModel = null;
     let mobileNetModel = null;
     let knn = null;
 
-    // Finder & Alarm Loop
     let finderRunning = false;
     let lastCloudCheck = 0;
     let cloudTargetBox = null;
@@ -768,7 +773,6 @@
     let alarmInterval = null;
     let isAlarmActive = false;
 
-    // Storage Keys
     const KEY_API = 'mira_gemini_key';
     const KEY_CUSTOM_CATS = 'mira_custom_scan_cats';
     const KEY_GUIDES = 'mira_offline_guides';
@@ -783,24 +787,36 @@
       else statusPill.classList.remove('alert');
     }
 
-    // Camera Initialization
     async function initCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        camPromptMsg.textContent = 'Camera requires HTTPS. Open your github.io link in Chrome.';
+        camPrompt.classList.add('visible');
+        setStatus('HTTPS REQUIRED FOR CAMERA', true);
+        return;
+      }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
           audio: false
         });
         video.srcObject = stream;
+        await video.play().catch(() => {});
         videoTrack = stream.getVideoTracks()[0];
+        camPrompt.classList.remove('visible');
+        setStatus('MIRA CAMERA ONLINE');
       } catch (err) {
-        setStatus('CAMERA BLOCKED — OPEN OVER HTTPS', true);
+        camPromptMsg.textContent = 'Camera permission needed (' + (err.name || 'Blocked') + '). Tap Enable Camera or allow camera in Chrome site settings (lock/tune icon next to address bar).';
+        camPrompt.classList.add('visible');
+        setStatus('TAP ENABLE CAMERA', true);
       }
     }
 
-    // Load On-Device AI Models
     async function initModels() {
       try {
-        setStatus('LOADING ON-DEVICE AI...');
+        if (!window.tf) {
+          setStatus('MIRA READY (CLOUD MODE)');
+          return;
+        }
         knn = knnClassifier.create();
         await loadKnnFromStorage();
         cocoModel = await cocoSsd.load();
@@ -808,11 +824,10 @@
         setStatus('MIRA READY (OFFLINE + ONLINE)');
         renderLearnedChips();
       } catch (e) {
-        setStatus('MIRA READY (ONLINE MODE)');
+        setStatus('MIRA READY (CLOUD MODE)');
       }
     }
 
-    // Zoom & Flash
     function setZoom(val) {
       currentZoom = parseFloat(val);
       document.getElementById('zoomLabel').textContent = currentZoom.toFixed(1) + 'x';
@@ -834,10 +849,13 @@
     }
 
     async function toggleFlash() {
-      if (!videoTrack) return;
+      if (!videoTrack) {
+        initCamera();
+        return;
+      }
       const caps = videoTrack.getCapabilities ? videoTrack.getCapabilities() : {};
       if (!caps.torch) {
-        setStatus('FLASH NOT SUPPORTED ON THIS BROWSER');
+        setStatus('FLASH NOT SUPPORTED IN THIS BROWSER');
         return;
       }
       flashOn = !flashOn;
@@ -851,7 +869,6 @@
       }
     }
 
-    // Mode Switching
     function setMode(mode) {
       currentMode = mode;
       document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
@@ -878,6 +895,10 @@
     }
 
     function handleMainAction() {
+      if (!videoTrack) {
+        initCamera();
+        return;
+      }
       if (currentMode === 'scanner') {
         runFullScan();
       } else if (currentMode === 'finder') {
@@ -888,7 +909,6 @@
       }
     }
 
-    // Capture Frame Helper
     function grabFrameBase64(maxDim = 800) {
       const vw = video.videoWidth || 640;
       const vh = video.videoHeight || 480;
@@ -909,7 +929,6 @@
       return captureCanvas.toDataURL('image/jpeg', 0.82).split(',')[1];
     }
 
-    // Build Dynamic Prompt with All 16 Sections + Origin & Location + User Custom Categories
     function buildScanPrompt() {
       const baseSections = [
         "1. **What It Is**: Exact name, brand/model (if visible), category, and main purpose.",
@@ -942,7 +961,14 @@
 ');
     }
 
-    // Format Markdown-ish response cleanly into HTML
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function formatInline(str) {
+      return escapeHtml(str).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    }
+
     function formatReportHTML(text) {
       const lines = text.split('
 ');
@@ -965,15 +991,6 @@
       return html;
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
-    function formatInline(str) {
-      return escapeHtml(str).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-    }
-
-    // Main Scanner Action
     async function runFullScan() {
       const apiKey = (localStorage.getItem(KEY_API) || '').trim();
       setStatus('SCANNING TARGET...');
@@ -981,7 +998,6 @@
 
       const b64 = grabFrameBase64(900);
 
-      // 1. If Gemini Key is available, run full deep 16+ section AI report
       if (apiKey) {
         try {
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
@@ -1007,16 +1023,13 @@
         }
       }
 
-      // 2. Offline / No-Key Fallback (KNN + MobileNet + COCO-SSD + OCR + Saved Offline Guides)
       try {
         let detectedLabel = '';
         if (knn && knn.getNumClasses() > 0 && mobileNetModel) {
           const act = mobileNetModel.infer(video, true);
           const pred = await knn.predictClass(act);
           act.dispose();
-          if (pred.confidences[pred.label] > 0.65) {
-            detectedLabel = pred.label;
-          }
+          if (pred.confidences[pred.label] > 0.65) detectedLabel = pred.label;
         }
         if (!detectedLabel && cocoModel) {
           const preds = await cocoModel.detect(video);
@@ -1027,7 +1040,6 @@
           if (preds.length > 0) detectedLabel = preds[0].className.split(',')[0];
         }
 
-        // Check saved offline guides first
         const savedKey = Object.keys(offlineGuides).find(k => k.toLowerCase() === detectedLabel.toLowerCase());
         if (savedKey) {
           openSheet(`OFFLINE GUIDE: ${savedKey.toUpperCase()}`, formatReportHTML(offlineGuides[savedKey]));
@@ -1035,7 +1047,6 @@
           return;
         }
 
-        // OCR + Wikipedia fallback
         let ocrText = '';
         if (window.Tesseract) {
           const ocrRes = await Tesseract.recognize(captureCanvas, 'eng');
@@ -1043,7 +1054,7 @@
         }
 
         const query = detectedLabel || ocrText.split(' ')[0] || 'Unknown object';
-        let wikiSummary = 'Add your free Gemini Key in "Key & Backup" to unlock full 16+ section AI reports, origin, building locations, and custom info fields.';
+        let wikiSummary = 'Paste your Gemini Key in "Key & Backup" to unlock full 16+ section AI reports, origin, building locations, and custom info fields.';
         try {
           const wRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`);
           if (wRes.ok) {
@@ -1067,13 +1078,6 @@
       }
     }
 
-    // Live Finder Loop
-    function onFinderInput() {
-      cloudTargetBox = null;
-      stopAlarm();
-      renderFinderChips();
-    }
-
     function renderFinderChips() {
       const strip = document.getElementById('finderChips');
       const current = document.getElementById('finderInput').value.trim().toLowerCase();
@@ -1081,16 +1085,19 @@
       const defaults = ['coin', 'cell phone', 'cup', 'bottle', 'laptop', 'book', 'backpack', 'remote', 'keyboard', 'chair'];
       const all = [...new Set([...learnedNames, ...defaults])];
 
-      strip.innerHTML = all.map(item =>
-        `<button class="chip ${item.toLowerCase() === current ? 'active' : ''}" onclick="selectFinderChip('${item.replace(/'/g, "\'")}')">${escapeHtml(item)}</button>`
-      ).join('');
-    }
-
-    function selectFinderChip(name) {
-      document.getElementById('finderInput').value = name;
-      cloudTargetBox = null;
-      stopAlarm();
-      renderFinderChips();
+      strip.innerHTML = '';
+      all.forEach(item => {
+        const btn = document.createElement('button');
+        btn.className = 'chip' + (item.toLowerCase() === current ? ' active' : '');
+        btn.textContent = item;
+        btn.onclick = () => {
+          document.getElementById('finderInput').value = item;
+          cloudTargetBox = null;
+          stopAlarm();
+          renderFinderChips();
+        };
+        strip.appendChild(btn);
+      });
     }
 
     async function finderLoop() {
@@ -1106,7 +1113,6 @@
         const target = document.getElementById('finderInput').value.trim().toLowerCase();
         let foundMatch = false;
 
-        // 1. Check KNN Custom Auto-Learned Classes (Instant Offline)
         const learnedClasses = knn ? Object.keys(knn.getClassExampleCount()) : [];
         const matchedLearned = learnedClasses.find(c => target && c.toLowerCase().includes(target));
 
@@ -1127,7 +1133,6 @@
           }
         }
 
-        // 2. Check COCO-SSD Built-in 80 Classes (Instant Offline)
         if (!foundMatch && cocoModel) {
           const preds = await cocoModel.detect(video);
           for (const p of preds) {
@@ -1143,7 +1148,6 @@
           }
         }
 
-        // 3. If custom target isn't in offline models, use Gemini Vision every 2.4s
         const apiKey = (localStorage.getItem(KEY_API) || '').trim();
         if (!foundMatch && target && !matchedLearned && apiKey) {
           const now = Date.now();
@@ -1173,9 +1177,7 @@
         }
       }
 
-      if (finderRunning) {
-        requestAnimationFrame(finderLoop);
-      }
+      if (finderRunning) requestAnimationFrame(finderLoop);
     }
 
     async function checkCloudFinder(target, apiKey) {
@@ -1219,7 +1221,6 @@
       overlayCtx.restore();
     }
 
-    // Proximity Alarm & Vibration
     function toggleAlarm() {
       alarmEnabled = !alarmEnabled;
       document.getElementById('alarmToggleBtn').textContent = alarmEnabled ? 'Alarm: ON' : 'Alarm: OFF';
@@ -1261,42 +1262,37 @@
       } catch (_) {}
     }
 
-    // Auto-Learn Online (Fetches Web Reference Photos + Offline Guide)
     async function autoLearnOnline() {
       const name = document.getElementById('learnInput').value.trim();
       if (!name) {
         setStatus('TYPE AN OBJECT NAME FIRST', true);
         return;
       }
-      if (!mobileNetModel || !knn) {
-        setStatus('AI STILL LOADING...');
-        return;
-      }
-
       setStatus(`SEARCHING PHOTOS FOR "${name.toUpperCase()}"...`);
       let trainedCount = 0;
 
-      try {
-        const searchUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(name)}&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url&iiurlwidth=300&format=json&origin=*`;
-        const res = await fetch(searchUrl);
-        const data = await res.json();
-        const pages = data.query?.pages ? Object.values(data.query.pages) : [];
+      if (mobileNetModel && knn) {
+        try {
+          const searchUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(name)}&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url&iiurlwidth=300&format=json&origin=*`;
+          const res = await fetch(searchUrl);
+          const data = await res.json();
+          const pages = data.query?.pages ? Object.values(data.query.pages) : [];
 
-        for (const page of pages) {
-          const thumbUrl = page.imageinfo?.[0]?.thumburl;
-          if (!thumbUrl || !/\.(jpg|jpeg|png)$/i.test(thumbUrl)) continue;
-          try {
-            const img = await loadCorsImage(thumbUrl);
-            const act = mobileNetModel.infer(img, true);
-            knn.addExample(act, name);
-            act.dispose();
-            trainedCount++;
-          } catch (_) {}
-        }
-        await saveKnnToStorage();
-      } catch (_) {}
+          for (const page of pages) {
+            const thumbUrl = page.imageinfo?.[0]?.thumburl;
+            if (!thumbUrl || !/\.(jpg|jpeg|png)$/i.test(thumbUrl)) continue;
+            try {
+              const img = await loadCorsImage(thumbUrl);
+              const act = mobileNetModel.infer(img, true);
+              knn.addExample(act, name);
+              act.dispose();
+              trainedCount++;
+            } catch (_) {}
+          }
+          await saveKnnToStorage();
+        } catch (_) {}
+      }
 
-      // Also save offline 16+ section guide via Gemini if key exists
       const apiKey = (localStorage.getItem(KEY_API) || '').trim();
       if (apiKey) {
         setStatus(`SAVING OFFLINE GUIDE FOR "${name.toUpperCase()}"...`);
@@ -1323,7 +1319,7 @@
       if (trainedCount > 0) {
         setStatus(`LEARNED "${name.toUpperCase()}" (${trainedCount} WEB PHOTOS)`, true);
       } else {
-        setStatus(`GUIDE SAVED — TAP "+ CAM" 3X FOR LIVE TRACKING`);
+        setStatus(`SAVED — TAP "+ CAM" 3X FOR LIVE TRACKING`);
       }
     }
 
@@ -1343,7 +1339,10 @@
         setStatus('TYPE AN OBJECT NAME FIRST', true);
         return;
       }
-      if (!mobileNetModel || !knn) return;
+      if (!mobileNetModel || !knn) {
+        setStatus('ON-DEVICE AI LOADING...');
+        return;
+      }
       const act = mobileNetModel.infer(video, true);
       knn.addExample(act, name);
       act.dispose();
@@ -1357,12 +1356,16 @@
       const strip = document.getElementById('learnedChips');
       const counts = knn ? knn.getClassExampleCount() : {};
       const names = [...new Set([...Object.keys(counts), ...Object.keys(offlineGuides)])];
-      strip.innerHTML = names.map(n =>
-        `<button class="chip active" onclick="document.getElementById('learnInput').value='${n.replace(/'/g, "\'")}'">${escapeHtml(n)} (${counts[n] || 0} img)</button>`
-      ).join('');
+      strip.innerHTML = '';
+      names.forEach(n => {
+        const btn = document.createElement('button');
+        btn.className = 'chip active';
+        btn.textContent = `${n} (${counts[n] || 0} img)`;
+        btn.onclick = () => { document.getElementById('learnInput').value = n; };
+        strip.appendChild(btn);
+      });
     }
 
-    // Persist KNN Classifier
     async function saveKnnToStorage() {
       if (!knn || knn.getNumClasses() === 0) return;
       const dataset = knn.getClassifierDataset();
@@ -1387,52 +1390,59 @@
       } catch (_) {}
     }
 
-    // Custom Info Categories Management
-    function openCategoriesModal() {
-      renderCustomCats();
-      document.getElementById('categoriesModal').classList.add('open');
-    }
-    function closeCategoriesModal() {
-      document.getElementById('categoriesModal').classList.remove('open');
-    }
     function renderCustomCats() {
       const list = document.getElementById('customCatList');
-      list.innerHTML = customCategories.map((c, idx) =>
-        `<div class="cat-tag"><span>${escapeHtml(c)}</span><button onclick="removeCustomCategory(${idx})">×</button></div>`
-      ).join('');
-    }
-    function addCustomCategory() {
-      const input = document.getElementById('newCatInput');
-      const val = input.value.trim();
-      if (!val) return;
-      if (!customCategories.includes(val)) {
-        customCategories.push(val);
-        localStorage.setItem(KEY_CUSTOM_CATS, JSON.stringify(customCategories));
-      }
-      input.value = '';
-      renderCustomCats();
-    }
-    function removeCustomCategory(idx) {
-      customCategories.splice(idx, 1);
-      localStorage.setItem(KEY_CUSTOM_CATS, JSON.stringify(customCategories));
-      renderCustomCats();
+      list.innerHTML = '';
+      customCategories.forEach((c, idx) => {
+        const tag = document.createElement('div');
+        tag.className = 'cat-tag';
+        const span = document.createElement('span');
+        span.textContent = c;
+        const del = document.createElement('button');
+        del.textContent = '×';
+        del.onclick = () => {
+          customCategories.splice(idx, 1);
+          localStorage.setItem(KEY_CUSTOM_CATS, JSON.stringify(customCategories));
+          renderCustomCats();
+        };
+        tag.appendChild(span);
+        tag.appendChild(del);
+        list.appendChild(tag);
+      });
     }
 
-    // Sheet & Voice Readout
     function openSheet(title, html) {
-      window.speechSynthesis && window.speechSynthesis.cancel();
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
       document.getElementById('speakBtn').textContent = 'Read Aloud';
       document.getElementById('sheetTitle').textContent = title;
       document.getElementById('sheetBody').innerHTML = html;
       document.getElementById('resultSheet').classList.add('open');
     }
 
-    function closeSheet() {
-      window.speechSynthesis && window.speechSynthesis.cancel();
-      document.getElementById('resultSheet').classList.remove('open');
-    }
+    // Bind All UI Events Cleanly
+    document.getElementById('btnStartCam').onclick = initCamera;
+    document.getElementById('tab-scanner').onclick = () => setMode('scanner');
+    document.getElementById('tab-finder').onclick = () => setMode('finder');
+    document.getElementById('tab-learn').onclick = () => setMode('learn');
+    document.getElementById('finderInput').oninput = () => {
+      cloudTargetBox = null;
+      stopAlarm();
+      renderFinderChips();
+    };
+    document.getElementById('alarmToggleBtn').onclick = toggleAlarm;
+    document.getElementById('btnAutoLearn').onclick = autoLearnOnline;
+    document.getElementById('btnTeachCam').onclick = teachFromCamera;
+    document.getElementById('zoomSlider').oninput = (e) => setZoom(e.target.value);
+    document.getElementById('flashBtn').onclick = toggleFlash;
+    document.getElementById('shutterBtn').onclick = handleMainAction;
+    document.getElementById('resetZoomBtn').onclick = resetZoom;
 
-    function toggleSpeech() {
+    document.getElementById('closeSheetBtn').onclick = () => {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      document.getElementById('resultSheet').classList.remove('open');
+    };
+
+    document.getElementById('speakBtn').onclick = () => {
       if (!window.speechSynthesis) return;
       if (window.speechSynthesis.speaking) {
         window.speechSynthesis.cancel();
@@ -1444,23 +1454,41 @@
         document.getElementById('speakBtn').textContent = 'Stop Voice';
         window.speechSynthesis.speak(utter);
       }
-    }
+    };
 
-    // Settings & Export/Import Backup
-    function openSettingsModal() {
+    document.getElementById('btnOpenCats').onclick = () => {
+      renderCustomCats();
+      document.getElementById('categoriesModal').classList.add('open');
+    };
+    document.getElementById('btnCloseCats').onclick = () => {
+      document.getElementById('categoriesModal').classList.remove('open');
+    };
+    document.getElementById('btnAddCat').onclick = () => {
+      const input = document.getElementById('newCatInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!customCategories.includes(val)) {
+        customCategories.push(val);
+        localStorage.setItem(KEY_CUSTOM_CATS, JSON.stringify(customCategories));
+      }
+      input.value = '';
+      renderCustomCats();
+    };
+
+    document.getElementById('btnOpenSettings').onclick = () => {
       document.getElementById('apiKeyInput').value = localStorage.getItem(KEY_API) || '';
       document.getElementById('settingsModal').classList.add('open');
-    }
-    function closeSettingsModal() {
+    };
+    document.getElementById('btnCloseSettings').onclick = () => {
       document.getElementById('settingsModal').classList.remove('open');
-    }
-    function saveApiKey() {
+    };
+    document.getElementById('btnSaveKey').onclick = () => {
       localStorage.setItem(KEY_API, document.getElementById('apiKeyInput').value.trim());
-      closeSettingsModal();
+      document.getElementById('settingsModal').classList.remove('open');
       setStatus('GEMINI KEY SAVED');
-    }
+    };
 
-    function exportBackup() {
+    document.getElementById('btnExport').onclick = () => {
       const backup = {
         customCategories,
         offlineGuides,
@@ -1471,9 +1499,13 @@
       a.href = URL.createObjectURL(blob);
       a.download = 'mira-backup.json';
       a.click();
-    }
+    };
 
-    function importBackup(event) {
+    document.getElementById('btnImportTrigger').onclick = () => {
+      document.getElementById('importFile').click();
+    };
+
+    document.getElementById('importFile').onchange = (event) => {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -1493,16 +1525,15 @@
             await loadKnnFromStorage();
           }
           renderLearnedChips();
-          closeSettingsModal();
+          document.getElementById('settingsModal').classList.remove('open');
           setStatus('BACKUP RESTORED!', true);
         } catch (_) {
           setStatus('INVALID BACKUP FILE', true);
         }
       };
       reader.readAsText(file);
-    }
+    };
 
-    // Boot
     initCamera();
     initModels();
   </script>
